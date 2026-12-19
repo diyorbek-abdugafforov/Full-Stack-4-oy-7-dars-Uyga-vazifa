@@ -1,34 +1,88 @@
-import {Link} from "react-router-dom"
-import maqolaRasm from "../assets/Imags/hero.png"
-function Things(){
+import {useEffect,useState} from "react"
+import {getCategories,getPosts} from "../api/api"
+import PostCard from "./PostCard"
+function Things({qidiruv}){
+  const [postlar,setPostlar]=useState([])
+  const [kategoriyalar,setKategoriyalar]=useState([])
+  const [tanlangan,setTanlangan]=useState("all")
+  const [sahifa,setSahifa]=useState(1)
+  const [jamiSahifa,setJamiSahifa]=useState(1)
+  const [yuklanmoqda,setYuklanmoqda]=useState(true)
+  useEffect(()=>{
+    getCategories()
+      .then((data)=>setKategoriyalar(data))
+      .catch(()=>setKategoriyalar([]))
+  },[])
+  useEffect(()=>{
+    setSahifa(1)
+  },[qidiruv,tanlangan])
+  useEffect(()=>{
+    setYuklanmoqda(true)
+    getPosts({search:qidiruv,category:tanlangan,page:sahifa,limit:9})
+      .then((data)=>{
+        setPostlar(data.posts||[])
+        setJamiSahifa(data.pages||1)
+      })
+      .catch(()=>setPostlar([]))
+      .finally(()=>setYuklanmoqda(false))
+  },[qidiruv,tanlangan,sahifa])
+  const tablar=["all",...kategoriyalar.map((k)=>k.name)]
   return(
     <section className="things-section">
       <div className="things-container">
         <div className="category-tabs-wrapper">
           <div className="category-tabs">
-            <button className="category-tab active">All</button>
-            <button className="category-tab">Technology</button>
-            <button className="category-tab">Productivity</button>
-            <button className="category-tab">Design</button>
+            {tablar.map((nom)=>(
+              <button
+                key={nom}
+                className={`category-tab ${tanlangan===nom?"active":""}`}
+                onClick={()=>setTanlangan(nom)}
+              >
+                {nom==="all"?"All":nom}
+              </button>
+            ))}
           </div>
         </div>
-        <div className="posts-grid">
-          <article className="post-card">
-            <div className="post-image">
-              <img src={maqolaRasm} alt="The Future of Web Development"/>
-              <span className="post-badge">Technology</span>
+        {yuklanmoqda?(
+          <p className="status-text">Yuklanmoqda...</p>
+        ):postlar.length===0?(
+          <p className="status-text">Postlar topilmadi</p>
+        ):(
+          <>
+            <div className="posts-grid">
+              {postlar.map((post)=>(
+                <PostCard key={post.id} post={post}/>
+              ))}
             </div>
-            <div className="post-body">
-              <div className="post-date">
-                <span>📅</span>
-                <span>Nov 20, 2025</span>
+            {jamiSahifa>1&&(
+              <div className="pagination">
+                <button
+                  className="page-btn"
+                  disabled={sahifa===1}
+                  onClick={()=>setSahifa(sahifa-1)}
+                >
+                  Oldingi
+                </button>
+                {Array.from({length:jamiSahifa},(_,i)=>i+1).map((num)=>(
+                  <button
+                    key={num}
+                    className={`page-btn ${sahifa===num?"active":""}`}
+                    onClick={()=>setSahifa(num)}
+                  >
+                    {num}
+                  </button>
+                ))}
+                <button
+                  className="page-btn"
+                  disabled={sahifa===jamiSahifa}
+                  onClick={()=>setSahifa(sahifa+1)}
+                >
+                  Keyingi
+                </button>
               </div>
-              <h3>The Future of Web Development</h3>
-              <p>Exploring the latest trends and technologies shaping the future of web development in 2024.</p>
-              <Link to="/postDetails" className="read-more">Read more <span>→</span></Link>
-            </div>
-          </article>
-        </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   )

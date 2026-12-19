@@ -1,6 +1,16 @@
+import {useEffect,useState} from "react"
 import {Link} from "react-router-dom"
-import postRasm from "../assets/Imags/hero.png"
+import {getPosts} from "../api/api"
+import PostCard from "./PostCard"
 function LatestPosts(){
+  const [postlar,setPostlar]=useState([])
+  const [yuklanmoqda,setYuklanmoqda]=useState(true)
+  useEffect(()=>{
+    getPosts({limit:3})
+      .then((data)=>setPostlar(data.posts||[]))
+      .catch(()=>setPostlar([]))
+      .finally(()=>setYuklanmoqda(false))
+  },[])
   return(
     <section className="latest-posts">
       <div className="latest-container">
@@ -11,28 +21,15 @@ function LatestPosts(){
           </div>
           <Link to="/posts" className="view-all-btn">View All <span>→</span></Link>
         </div>
-        <div className="posts-grid">
-          <article className="post-card">
-            <div className="post-image">
-              <img src={postRasm} alt="The Future of Web Development"/>
-              <span className="post-badge">Technology</span>
-            </div>
-            <div className="post-body">
-              <div className="post-date">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span>Nov 20, 2025</span>
-              </div>
-              <h3>The Future of Web Development</h3>
-              <p>Exploring the latest trends and technologies shaping the future of web development in 2024.</p>
-              <Link to="/postDetails" className="read-more">Read more <span>→</span></Link>
-            </div>
-          </article>
-        </div>
+        {yuklanmoqda?(
+          <p className="status-text">Yuklanmoqda...</p>
+        ):(
+          <div className="posts-grid">
+            {postlar.map((post)=>(
+              <PostCard key={post.id} post={post}/>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

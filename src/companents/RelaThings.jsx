@@ -1,41 +1,16 @@
-import {Link} from "react-router-dom"
-import kartaRasm from "../assets/Imags/hero.png"
-function RelaThing(){
+import PostCard from "./PostCard"
+function RelaThing({related=[]}){
+  if(related.length===0){
+    return null
+  }
   return(
     <section className="related-posts-section">
       <div className="related-posts-container">
         <h2 className="related-posts-title">Related Posts</h2>
         <div className="related-posts-grid">
-          <article className="post-card">
-            <div className="post-image">
-              <img src={kartaRasm} alt="Mastering Productivity"/>
-              <span className="post-badge">Productivity</span>
-            </div>
-            <div className="post-body">
-              <div className="post-date">
-                <span>📅</span>
-                <span>Nov 18, 2025</span>
-              </div>
-              <h3>Mastering Productivity</h3>
-              <p>Proven strategies and tools to boost your productivity and achieve your goals faster.</p>
-              <Link to="#" className="read-more">Read more <span>→</span></Link>
-            </div>
-          </article>
-          <article className="post-card">
-            <div className="post-image">
-              <img src={kartaRasm} alt="Design Principles That Matter"/>
-              <span className="post-badge">Design</span>
-            </div>
-            <div className="post-body">
-              <div className="post-date">
-                <span>📅</span>
-                <span>Nov 15, 2025</span>
-              </div>
-              <h3>Design Principles That Matter</h3>
-              <p>Essential design principles every creator should know to build stunning user experiences.</p>
-              <Link to="#" className="read-more">Read more <span>→</span></Link>
-            </div>
-          </article>
+          {related.map((post)=>(
+            <PostCard key={post.id} post={post}/>
+          ))}
         </div>
       </div>
     </section>

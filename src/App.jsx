@@ -18,12 +18,12 @@ const yonalishlar=createBrowserRouter([
         element:<Home/>
       },
       {
-        path:"postDetails",
-        element:<PostDetails/>
-      },
-      {
         path:"posts",
         element:<Posts/>
+      },
+      {
+        path:"posts/:id",
+        element:<PostDetails/>
       }
     ]
   },

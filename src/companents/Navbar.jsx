@@ -12,7 +12,7 @@ function Navbar(){
           <ul>
             <li><Link to={"/"}>Home</Link></li>
             <li><Link to={"/posts"}>Posts</Link></li>
-            <li><Link to={"#"}>Login</Link></li>
+            <li><Link to={"/auth"}>Login</Link></li>
           </ul>
         </div>
       </div>

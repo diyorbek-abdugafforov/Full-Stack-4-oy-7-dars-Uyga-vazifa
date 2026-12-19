@@ -1,12 +1,13 @@
-import PostsHero from "../../companents/PostsHero";
-import Things from "../../companents/Things";
-function Posts() {
-  return (
+import {useState} from "react"
+import PostsHero from "../../companents/PostsHero"
+import Things from "../../companents/Things"
+function Posts(){
+  const [qidiruv,setQidiruv]=useState("")
+  return(
     <>
-      <PostsHero></PostsHero>
-      <Things></Things>
+      <PostsHero qidiruv={qidiruv} setQidiruv={setQidiruv}/>
+      <Things qidiruv={qidiruv}/>
     </>
   )
 }
-
 export default Posts
