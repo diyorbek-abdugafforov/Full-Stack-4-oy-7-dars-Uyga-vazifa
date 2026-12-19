@@ -1,10 +1,11 @@
+import { Outlet } from "react-router-dom";
 
 function AuthLayout() {
   return (
-    <>
-      Auth  
-    </>
-  )
+    <main>
+      <Outlet />
+    </main>
+  );
 }
 
-export default AuthLayout
+export default AuthLayout;
