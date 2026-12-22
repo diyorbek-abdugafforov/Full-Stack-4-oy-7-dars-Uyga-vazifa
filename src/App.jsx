@@ -3,6 +3,7 @@ import AdminLayout from "./layouts/AdminLayout"
 import AuthLayout from "./layouts/AuthLayout"
 import PublicLayout from "./layouts/PublicLayout"
 import Creatposts from "./pages/Admin/Creatposts"
+import AdminPosts from "./pages/Admin/AdminPosts"
 import Dashboard from "./pages/Admin/Dashboard"
 import Login from "./pages/Auth/Login"
 import Home from "./pages/Public/Home"
@@ -44,6 +45,10 @@ const yonalishlar=createBrowserRouter([
       {
         index:true,
         element:<Dashboard/>
+      },
+      {
+        path:"posts",
+        element:<AdminPosts/>
       },
       {
         path:"creat",
