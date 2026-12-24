@@ -1,19 +1,31 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../../api/api";
 import logotip from "../../assets/Imags/SVG.svg";
 import backArrow from "../../assets/Imags/back-arrow.svg";
 import loginImg from "../../assets/Imags/login.png";
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) return;
-    navigate("/admin");
+    setError("");
+    setLoading(true);
+    try {
+      const data = await loginUser(login.trim(), password);
+      localStorage.setItem("token", data.token || "true");
+      navigate("/admin");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -38,13 +50,16 @@ function Login() {
 
             <form className="login-form" onSubmit={handleSubmit}>
               <div className="login-field">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="login">Login</label>
                 <input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="login"
+                  type="text"
+                  placeholder="admin"
+                  value={login}
+                  onChange={(e) => {
+                    setLogin(e.target.value);
+                    setError("");
+                  }}
                   required
                 />
               </div>
@@ -82,8 +97,10 @@ function Login() {
                 </div>
               </div>
 
-              <button type="submit" className="login-btn">
-                Login
+              {error && <p className="login-error">{error}</p>}
+
+              <button type="submit" className="login-btn" disabled={loading}>
+                {loading ? "Kirilmoqda..." : "Login"}
               </button>
             </form>
 

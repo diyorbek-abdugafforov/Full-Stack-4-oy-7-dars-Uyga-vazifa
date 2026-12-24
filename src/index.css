@@ -134,6 +134,9 @@ body {
   padding: 16px 10%;
   background-color: #ffffff;
   border-bottom: 1px solid #f1f5f9;
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
 .logo,
@@ -1131,6 +1134,9 @@ body {
   background-color: #ffffff;
   display: flex;
   flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
 .admin-sidebar-top {
@@ -1639,7 +1645,8 @@ body {
 
   .admin-sidebar {
     width: 100%;
-    min-height: auto;
+    height: auto;
+    position: static;
     border-right: none;
     border-bottom: 1px solid #e5e7eb;
   }
@@ -1707,4 +1714,10 @@ body {
   display: flex;
   gap: 12px;
   margin-top: 8px;
+}
+
+
+.login-error {
+  font-size: 14px;
+  color: #ef4343;
 }

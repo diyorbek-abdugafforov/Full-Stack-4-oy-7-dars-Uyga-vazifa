@@ -1,33 +1,57 @@
-import {useRef,useState} from "react"
+import {useEffect,useRef,useState} from "react"
 import {useNavigate} from "react-router-dom"
+import {createPost,getCategories} from "../../api/api"
 import chevronDown from "../../assets/Imags/chevron-down.svg"
 
 function Creatposts(){
   const formRef=useRef(null)
+  const [categories,setCategories]=useState([])
   const [preview,setPreview]=useState("")
-  const [postData,setPostData]=useState(null)
+  const [xabar,setXabar]=useState("")
+  const [xato,setXato]=useState("")
+  const [loading,setLoading]=useState(false)
   const navigate=useNavigate()
+
+  useEffect(()=>{
+    getCategories()
+      .then((data)=>setCategories(Array.isArray(data)?data:[]))
+      .catch(()=>setCategories([]))
+  },[])
 
   function handleImageChange(e){
     const file=e.target.files[0]
     if(file){
-      setPreview(URL.createObjectURL(file))
+      const reader=new FileReader()
+      reader.onload=()=>setPreview(reader.result)
+      reader.readAsDataURL(file)
     }
   }
 
-  function handleSubmit(e){
+  async function handleSubmit(e){
     e.preventDefault()
+    setXabar("")
+    setXato("")
+    setLoading(true)
     const formData=new FormData(formRef.current)
     const malumot={
       title:formData.get("title"),
       content:formData.get("content"),
       category:formData.get("category"),
-      image:formData.get("image")
+      status:"Published"
     }
-    setPostData(malumot)
-    console.log(malumot)
-    formRef.current.reset()
-    setPreview("")
+    if(preview){
+      malumot.image=preview
+    }
+    try{
+      await createPost(malumot)
+      setXabar("Post muvaffaqiyatli yaratildi")
+      formRef.current.reset()
+      setPreview("")
+    }catch(err){
+      setXato(err.message)
+    }finally{
+      setLoading(false)
+    }
   }
 
   return(
@@ -60,10 +84,9 @@ function Creatposts(){
               <div className="select-wrap">
                 <select id="category" name="category" defaultValue="" required>
                   <option value="" disabled>Select category</option>
-                  <option value="Technology">Technology</option>
-                  <option value="Productivity">Productivity</option>
-                  <option value="Design">Design</option>
-                  <option value="Lifestyle">Lifestyle</option>
+                  {categories.map((cat)=>(
+                    <option key={cat.name} value={cat.name}>{cat.name}</option>
+                  ))}
                 </select>
                 <img src={chevronDown} alt="" className="select-icon"/>
               </div>
@@ -91,13 +114,14 @@ function Creatposts(){
           </div>
 
           <div className="create-actions">
-            <button type="submit" className="btn-publish">Publish Post</button>
+            <button type="submit" className="btn-publish" disabled={loading}>
+              {loading?"Yuborilmoqda...":"Publish Post"}
+            </button>
             <button type="button" className="btn-cancel" onClick={()=>navigate("/admin")}>Cancel</button>
           </div>
 
-          {postData&&(
-            <p className="form-success">Post yuborildi: {postData.title}</p>
-          )}
+          {xabar&&<p className="form-success">{xabar}</p>}
+          {xato&&<p className="login-error">{xato}</p>}
         </div>
       </form>
     </div>

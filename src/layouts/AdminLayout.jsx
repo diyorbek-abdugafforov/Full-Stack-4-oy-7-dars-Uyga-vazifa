@@ -1,4 +1,4 @@
-import {NavLink,Outlet,useNavigate} from "react-router-dom"
+import {Navigate,NavLink,Outlet,useNavigate} from "react-router-dom"
 import logotip from "../assets/Imags/SVG.svg"
 import dashIcon from "../assets/Imags/dash.svg"
 import dashActiveIcon from "../assets/Imags/dash-active.svg"
@@ -9,6 +9,16 @@ import logoutIcon from "../assets/Imags/logout.svg"
 
 function AdminLayout(){
   const navigate=useNavigate()
+  const token=localStorage.getItem("token")
+
+  if(!token){
+    return <Navigate to="/auth" replace/>
+  }
+
+  function handleLogout(){
+    localStorage.removeItem("token")
+    navigate("/auth")
+  }
 
   return(
     <div className="admin-layout">
@@ -45,7 +55,7 @@ function AdminLayout(){
         </nav>
 
         <div className="admin-sidebar-bottom">
-          <button type="button" className="admin-logout" onClick={()=>navigate("/auth")}>
+          <button type="button" className="admin-logout" onClick={handleLogout}>
             <img src={logoutIcon} alt=""/>
             <span>Logout</span>
           </button>
